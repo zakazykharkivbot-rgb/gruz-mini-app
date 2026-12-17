@@ -322,6 +322,7 @@
       const formData = new FormData();
       formData.append('action', 'newRequest');
       formData.append('initData', tg.initData || '');
+      formData.append('clientId', tg.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : '');
       formData.append('category', selectedCategory);
       formData.append('subcategory', selectedSub);
       formData.append('name', name);
