@@ -60,6 +60,11 @@
     .opt { font-size: 12px; color: #64748B; margin-left: 4px; }
     .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     .checkbox-row input { width: auto; }
+    .phone-wrap { display: flex; gap: 8px; align-items: center; }
+    .phone-prefix {
+      padding: 12px; border-radius: 10px; background: #1A1E26;
+      border: 1px solid #2E394B; color: #93C5FD; font-size: 15px;
+    }
   </style>
 </head>
 <body>
@@ -90,20 +95,20 @@
 
   <!-- Шаг 2: форма -->
   <div id="step2" class="step">
-    <!-- Динамические поля -->
     <div id="dynamicFields"></div>
 
-    <!-- Общие поля -->
     <label>Имя <span class="opt">(обязательно)</span></label>
     <input id="name" type="text" placeholder="Иван" />
 
-    <label>Телефон <span class="opt">(обязательно)</span></label>
-    <input id="phone" type="tel" placeholder="+380..." />
+    <label>Телефон <span class="opt">(7 цифр, обязательно)</span></label>
+    <div class="phone-wrap">
+      <span class="phone-prefix">+380</span>
+      <input id="phone" type="tel" placeholder="6767676" maxlength="7" inputmode="numeric" />
+    </div>
 
     <label>Комментарий <span class="opt">(необязательно)</span></label>
     <textarea id="comment" placeholder="Что нужно сделать, объём и т.д."></textarea>
 
-    <!-- Фото/видео -->
     <label class="file-label" for="filesInput">📎 Прикрепить фото/видео (необязательно)</label>
     <input id="filesInput" type="file" accept="image/*,video/*" multiple style="display:none" />
     <div id="fileList" class="file-list"></div>
@@ -139,7 +144,6 @@
     const step3 = document.getElementById('step3');
     const dynamicFields = document.getElementById('dynamicFields');
 
-    // Выбор категории
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
@@ -149,7 +153,6 @@
       });
     });
 
-    // Далее после категории
     document.getElementById('nextBtn').addEventListener('click', () => {
       if (!selectedCategory) return;
       if (selectedCategory === 'Грузчики') {
@@ -162,7 +165,6 @@
       }
     });
 
-    // Выбор подкатегории
     document.querySelectorAll('.sub-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('selected'));
@@ -184,7 +186,6 @@
       step1.classList.add('active');
     });
 
-    // Назад с формы
     document.getElementById('backBtn').addEventListener('click', () => {
       step2.classList.remove('active');
       if (selectedCategory === 'Грузчики') {
@@ -194,7 +195,6 @@
       }
     });
 
-    // Построение формы в зависимости от категории
     function buildForm() {
       dynamicFields.innerHTML = '';
       if (selectedCategory === 'Грузчики') {
@@ -232,7 +232,6 @@
         dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
         dynamicFields.appendChild(geoBlock('from'));
       }
-      attachGeoHandlers();
       attachFileHandler();
     }
 
@@ -288,8 +287,6 @@
       return div;
     }
 
-    function attachGeoHandlers() {}
-
     function attachFileHandler() {
       const filesInput = document.getElementById('filesInput');
       const fileList = document.getElementById('fileList');
@@ -299,17 +296,21 @@
       };
     }
 
-    // Отправка
     document.getElementById('submitBtn').addEventListener('click', async () => {
       const errEl = document.getElementById('error');
       errEl.textContent = '';
 
       const name = document.getElementById('name').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      if (!name || !phone) {
-        errEl.textContent = 'Заполните имя и телефон';
+      const phoneRaw = document.getElementById('phone').value.replace(/\D/g, '');
+      if (!name) {
+        errEl.textContent = 'Заполните имя';
         return;
       }
+      if (phoneRaw.length !== 7) {
+        errEl.textContent = 'Введи 7 цифр телефона (например, 6767676)';
+        return;
+      }
+      const phone = '+380' + phoneRaw;
 
       const formData = new FormData();
       formData.append('action', 'newRequest');
@@ -320,23 +321,19 @@
       formData.append('phone', phone);
       formData.append('comment', document.getElementById('comment').value.trim());
 
-      // Динамические поля
       ['fromAddress','toAddress','floorFrom','floorTo','date','time','demolitionDesc','address','materialsDesc','description'].forEach(id => {
         const el = document.getElementById(id);
         if (el) formData.append(id, el.value.trim());
       });
 
-      // Чекбоксы
       ['needCarry','needCall'].forEach(id => {
         const el = document.getElementById(id);
         if (el) formData.append(id, el.checked ? '1' : '0');
       });
 
-      // Гео
       if (geoFrom) formData.append('geoFrom', `${geoFrom.lat},${geoFrom.lng}`);
       if (geoTo) formData.append('geoTo', `${geoTo.lat},${geoTo.lng}`);
 
-      // Файлы
       files.forEach(f => formData.append('files', f));
 
       const btn = document.getElementById('submitBtn');
