@@ -38,7 +38,6 @@
     .step { display: none; }
     .step.active { display: block; }
 
-    /* Кнопка налаштувань шрифту */
     .font-settings-btn {
       position: fixed;
       top: 12px;
@@ -89,6 +88,7 @@
       background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer; text-align: center;
     }
     .cat-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
+    .cat-btn.wide { grid-column: 1 / -1; }
     .subcats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .sub-btn {
       padding: 14px 12px; border-radius: 12px; border: 1px solid #2E394B;
@@ -147,7 +147,9 @@
       <button class="cat-btn" data-cat="Вантажники">Вантажники</button>
       <button class="cat-btn" data-cat="Демонтажні роботи">Демонтаж</button>
       <button class="cat-btn" data-cat="Занесення будматеріалів">Занесення будматеріалів</button>
-      <button class="cat-btn" data-cat="Інше">Інше</button>
+      <button class="cat-btn" data-cat="Вивезення будівельного сміття">Вивезення сміття</button>
+      <button class="cat-btn" data-cat="Такелажні роботи">Такелаж</button>
+      <button class="cat-btn wide" data-cat="Інше">Інше (різноробочі та інше)</button>
     </div>
     <button id="nextBtn" class="btn" disabled>Далі</button>
   </div>
@@ -156,8 +158,6 @@
     <div class="subcats">
       <button class="sub-btn" data-sub="Офісний переїзд">Офісний переїзд</button>
       <button class="sub-btn" data-sub="Квартирний переїзд">Квартирний переїзд</button>
-      <button class="sub-btn" data-sub="Щось перевезти містом">Щось перевезти містом</button>
-      <button class="sub-btn" data-sub="Просто завантажити машину">Просто завантажити машину</button>
     </div>
     <button id="subNextBtn" class="btn" disabled>Далі</button>
     <button id="subBackBtn" class="btn back">← Назад</button>
@@ -200,7 +200,6 @@
 
     const WEBAPP_URL = 'https://gruz-bot.zakazykharkivbot.workers.dev';
 
-    // ====== ШРИФТ ======
     const fontSettingsBtn = document.getElementById('fontSettingsBtn');
     const fontPanel = document.getElementById('fontPanel');
 
@@ -235,7 +234,6 @@
       }
     });
 
-    // ====== ФОРМА ======
     let selectedCategory = '';
     let selectedSub = '';
     let geoFrom = null;
@@ -301,6 +299,7 @@
 
     function buildForm() {
       dynamicFields.innerHTML = '';
+
       if (selectedCategory === 'Вантажники') {
         dynamicFields.appendChild(row([
           field('fromAddress', 'Адреса «звідки»', 'text', 'вул. Шевченка 337'),
@@ -316,14 +315,14 @@
           field('date', 'Дата', 'date', ''),
           field('time', 'Час', 'time', '')
         ]));
-        if (selectedSub === 'Квартирний переїзд') {
-          dynamicFields.appendChild(checkbox('needCarry', 'Вивантаження машини та занесення'));
-        }
+        dynamicFields.appendChild(checkbox('hasElevator', 'Є ліфт'));
+
       } else if (selectedCategory === 'Демонтажні роботи') {
         dynamicFields.appendChild(field('demolitionDesc', 'Що потрібно демонтувати', 'textarea', 'Сантехкабіна, стіни, підлога...'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
         dynamicFields.appendChild(checkbox('needCall', 'Потрібно зв\'язатися для уточнення'));
+
       } else if (selectedCategory === 'Занесення будматеріалів') {
         dynamicFields.appendChild(field('materialsDesc', 'Що і скільки (мішки, плити, блоки тощо)', 'textarea', 'Наприклад: 50 мішків цементу, 10 плит ОСБ'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
@@ -331,11 +330,43 @@
         dynamicFields.appendChild(row([
           field('floorFrom', 'Поверх', 'number', '1'),
         ]));
+        dynamicFields.appendChild(checkbox('hasElevator', 'Є ліфт'));
+
+      } else if (selectedCategory === 'Вивезення будівельного сміття') {
+        dynamicFields.appendChild(field('description', 'Опишіть, що вивезти (обсяг, тип сміття)', 'textarea', 'Наприклад: 10 мішків, стара ванна...'));
+        dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
+        dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(row([
+          field('floorFrom', 'Поверх', 'number', '1'),
+        ]));
+        dynamicFields.appendChild(checkbox('hasElevator', 'Є ліфт'));
+        dynamicFields.appendChild(row([
+          field('date', 'Дата', 'date', ''),
+          field('time', 'Час', 'time', '')
+        ]));
+
+      } else if (selectedCategory === 'Такелажні роботи') {
+        dynamicFields.appendChild(field('description', 'Опишіть, що потрібно такелажити (вага, габарити)', 'textarea', 'Наприклад: піаніно 250 кг, 2 поверх...'));
+        dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
+        dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(row([
+          field('floorFrom', 'Поверх', 'number', '1'),
+        ]));
+        dynamicFields.appendChild(row([
+          field('date', 'Дата', 'date', ''),
+          field('time', 'Час', 'time', '')
+        ]));
+
       } else {
         dynamicFields.appendChild(field('description', 'Опис', 'textarea', 'Що потрібно зробити'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(row([
+          field('date', 'Дата', 'date', ''),
+          field('time', 'Час', 'time', '')
+        ]));
       }
+
       attachFileHandler();
     }
 
@@ -442,7 +473,7 @@
         if (el) formData.append(id, el.value.trim());
       });
 
-      ['needCarry','needCall'].forEach(id => {
+      ['needCarry','needCall','hasElevator'].forEach(id => {
         const el = document.getElementById(id);
         if (el) formData.append(id, el.checked ? '1' : '0');
       });
