@@ -15,132 +15,98 @@
       color: #E5E9F0;
       min-height: 100vh;
     }
-    h1 {
-      font-size: 20px;
-      margin: 0 0 16px;
-      text-align: center;
-    }
+    h1 { font-size: 20px; margin: 0 0 16px; text-align: center; }
     .step { display: none; }
     .step.active { display: block; }
-    .categories {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .cat-btn {
-      padding: 16px 12px;
-      border-radius: 12px;
-      border: 1px solid #2E394B;
-      background: #1A1E26;
-      color: #E5E9F0;
-      font-size: 15px;
-      cursor: pointer;
-      text-align: center;
+      padding: 16px 12px; border-radius: 12px; border: 1px solid #2E394B;
+      background: #1A1E26; color: #E5E9F0; font-size: 15px; cursor: pointer; text-align: center;
     }
-    .cat-btn.selected {
-      background: #2563EB;
-      border-color: #2563EB;
-      color: #fff;
+    .cat-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
+    .subcats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .sub-btn {
+      padding: 14px 12px; border-radius: 12px; border: 1px solid #2E394B;
+      background: #1A1E26; color: #E5E9F0; font-size: 15px; cursor: pointer; text-align: left;
     }
-    label {
-      display: block;
-      font-size: 13px;
-      color: #94A3B8;
-      margin: 12px 0 4px;
-    }
+    .sub-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
+    label { display: block; font-size: 13px; color: #94A3B8; margin: 12px 0 4px; }
     input, textarea {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #2E394B;
-      background: #1A1E26;
-      color: #fff;
-      font-size: 15px;
-      outline: none;
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2E394B;
+      background: #1A1E26; color: #fff; font-size: 15px; outline: none;
     }
     textarea { min-height: 70px; resize: vertical; }
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; }
     .btn {
-      width: 100%;
-      padding: 14px;
-      margin-top: 16px;
-      border-radius: 12px;
-      border: none;
-      background: #2563EB;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; padding: 14px; margin-top: 16px; border-radius: 12px; border: none;
+      background: #2563EB; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
     }
     .btn:disabled { opacity: 0.5; cursor: default; }
-    .back {
-      background: transparent;
-      color: #94A3B8;
-      font-size: 14px;
-      margin-top: 10px;
-    }
-    .success {
-      text-align: center;
-      padding: 40px 20px;
-    }
+    .back { background: transparent; color: #94A3B8; font-size: 14px; margin-top: 10px; }
+    .success { text-align: center; padding: 40px 20px; }
     .success .icon { font-size: 48px; margin-bottom: 12px; }
     .error { color: #EF4444; font-size: 14px; margin-top: 10px; }
+    .geo-btn {
+      margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid #2E394B;
+      background: #0E1217; color: #93C5FD; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .file-label {
+      display: block; margin-top: 12px; padding: 12px; border-radius: 10px;
+      border: 1px dashed #2E394B; background: #1A1E26; color: #93C5FD;
+      font-size: 14px; text-align: center; cursor: pointer;
+    }
+    .file-list { font-size: 12px; color: #94A3B8; margin-top: 6px; }
+    .opt { font-size: 12px; color: #64748B; margin-left: 4px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .checkbox-row input { width: auto; }
   </style>
 </head>
 <body>
   <h1>🚚 Заявка на грузоперевозку</h1>
 
-  <!-- Шаг 1: выбор категории -->
+  <!-- Шаг 1: категория -->
   <div id="step1" class="step active">
     <div class="categories">
       <button class="cat-btn" data-cat="Грузчики">Грузчики</button>
       <button class="cat-btn" data-cat="Демонтажные работы">Демонтаж</button>
-      <button class="cat-btn" data-cat="Переезд">Переезд</button>
+      <button class="cat-btn" data-cat="Занос стройматериалов">Занос стройматериалов</button>
       <button class="cat-btn" data-cat="Другое">Другое</button>
     </div>
     <button id="nextBtn" class="btn" disabled>Далее</button>
   </div>
 
+  <!-- Шаг 1.5: подкатегория Грузчиков -->
+  <div id="stepSub" class="step">
+    <div class="subcats">
+      <button class="sub-btn" data-sub="Офисный переезд">Офисный переезд</button>
+      <button class="sub-btn" data-sub="Квартирный переезд">Квартирный переезд</button>
+      <button class="sub-btn" data-sub="Что-то перевезти по городу">Что-то перевезти по городу</button>
+      <button class="sub-btn" data-sub="Просто загрузить машину">Просто загрузить машину</button>
+    </div>
+    <button id="subNextBtn" class="btn" disabled>Далее</button>
+    <button id="subBackBtn" class="btn back">← Назад</button>
+  </div>
+
   <!-- Шаг 2: форма -->
   <div id="step2" class="step">
-    <label>Адрес «откуда»</label>
-    <input id="fromAddress" type="text" placeholder="ул. Шевченко 337" />
+    <!-- Динамические поля -->
+    <div id="dynamicFields"></div>
 
-    <label>Адрес «куда»</label>
-    <input id="toAddress" type="text" placeholder="ул. Гагарина 6 (если нужно)" />
-
-    <div class="row">
-      <div>
-        <label>Этаж откуда</label>
-        <input id="floorFrom" type="number" placeholder="2" />
-      </div>
-      <div>
-        <label>Этаж куда</label>
-        <input id="floorTo" type="number" placeholder="5" />
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label>Дата</label>
-        <input id="date" type="date" />
-      </div>
-      <div>
-        <label>Время</label>
-        <input id="time" type="time" />
-      </div>
-    </div>
-
-    <label>Комментарий</label>
-    <textarea id="comment" placeholder="Что нужно сделать, объём и т.д."></textarea>
-
-    <label>Имя</label>
+    <!-- Общие поля -->
+    <label>Имя <span class="opt">(обязательно)</span></label>
     <input id="name" type="text" placeholder="Иван" />
 
-    <label>Телефон</label>
+    <label>Телефон <span class="opt">(обязательно)</span></label>
     <input id="phone" type="tel" placeholder="+380..." />
+
+    <label>Комментарий <span class="opt">(необязательно)</span></label>
+    <textarea id="comment" placeholder="Что нужно сделать, объём и т.д."></textarea>
+
+    <!-- Фото/видео -->
+    <label class="file-label" for="filesInput">📎 Прикрепить фото/видео (необязательно)</label>
+    <input id="filesInput" type="file" accept="image/*,video/*" multiple style="display:none" />
+    <div id="fileList" class="file-list"></div>
 
     <button id="submitBtn" class="btn">Отправить заявку</button>
     <button id="backBtn" class="btn back">← Назад</button>
@@ -151,7 +117,7 @@
   <div id="step3" class="step success">
     <div class="icon">✅</div>
     <h2>Заявка отправлена!</h2>
-    <p>С вами свяжутся в ближайшее время.</p>
+    <p>С вами свяжутся в течение 10–15 минут (в среднем).</p>
   </div>
 
   <script>
@@ -159,12 +125,21 @@
     tg.ready();
     tg.expand();
 
+    const WEBAPP_URL = 'https://gruz-bot.zakazykharkivbot.workers.dev';
+
     let selectedCategory = '';
+    let selectedSub = '';
+    let geoFrom = null;
+    let geoTo = null;
+    let files = [];
 
     const step1 = document.getElementById('step1');
+    const stepSub = document.getElementById('stepSub');
     const step2 = document.getElementById('step2');
     const step3 = document.getElementById('step3');
+    const dynamicFields = document.getElementById('dynamicFields');
 
+    // Выбор категории
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
@@ -174,57 +149,202 @@
       });
     });
 
+    // Далее после категории
     document.getElementById('nextBtn').addEventListener('click', () => {
       if (!selectedCategory) return;
-      step1.classList.remove('active');
+      if (selectedCategory === 'Грузчики') {
+        step1.classList.remove('active');
+        stepSub.classList.add('active');
+      } else {
+        buildForm();
+        step1.classList.remove('active');
+        step2.classList.add('active');
+      }
+    });
+
+    // Выбор подкатегории
+    document.querySelectorAll('.sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSub = btn.dataset.sub;
+        document.getElementById('subNextBtn').disabled = false;
+      });
+    });
+
+    document.getElementById('subNextBtn').addEventListener('click', () => {
+      if (!selectedSub) return;
+      buildForm();
+      stepSub.classList.remove('active');
       step2.classList.add('active');
     });
 
-    document.getElementById('backBtn').addEventListener('click', () => {
-      step2.classList.remove('active');
+    document.getElementById('subBackBtn').addEventListener('click', () => {
+      stepSub.classList.remove('active');
       step1.classList.add('active');
     });
 
-    const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxreWhXstZGGjB9Mf3pWL4cPXLfCwYFuCXI0d_uJN0bhmxj8CBDEuW3Yk16i4_utnK9ww/exec';
+    // Назад с формы
+    document.getElementById('backBtn').addEventListener('click', () => {
+      step2.classList.remove('active');
+      if (selectedCategory === 'Грузчики') {
+        stepSub.classList.add('active');
+      } else {
+        step1.classList.add('active');
+      }
+    });
 
+    // Построение формы в зависимости от категории
+    function buildForm() {
+      dynamicFields.innerHTML = '';
+      if (selectedCategory === 'Грузчики') {
+        dynamicFields.appendChild(row([
+          field('fromAddress', 'Адрес «откуда»', 'text', 'ул. Шевченко 337'),
+          field('toAddress', 'Адрес «куда»', 'text', 'ул. Гагарина 6')
+        ]));
+        dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(geoBlock('to'));
+        dynamicFields.appendChild(row([
+          field('floorFrom', 'Этаж откуда', 'number', '2'),
+          field('floorTo', 'Этаж куда', 'number', '5')
+        ]));
+        dynamicFields.appendChild(row([
+          field('date', 'Дата', 'date', ''),
+          field('time', 'Время', 'time', '')
+        ]));
+        if (selectedSub === 'Квартирный переезд') {
+          dynamicFields.appendChild(checkbox('needCarry', 'Выгрузка машины и занос'));
+        }
+      } else if (selectedCategory === 'Демонтажные работы') {
+        dynamicFields.appendChild(field('demolitionDesc', 'Что нужно демонтировать', 'textarea', 'Сантехкабина, стены, пол...'));
+        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+        dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(checkbox('needCall', 'Нужно созвониться для уточнения'));
+      } else if (selectedCategory === 'Занос стройматериалов') {
+        dynamicFields.appendChild(field('materialsDesc', 'Что и сколько (мешки, плиты, блоки и т.д.)', 'textarea', 'Например: 50 мешков цемента, 10 плит ОСБ'));
+        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+        dynamicFields.appendChild(geoBlock('from'));
+        dynamicFields.appendChild(row([
+          field('floorFrom', 'Этаж', 'number', '1'),
+        ]));
+      } else {
+        dynamicFields.appendChild(field('description', 'Описание', 'textarea', 'Что нужно сделать'));
+        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+        dynamicFields.appendChild(geoBlock('from'));
+      }
+      attachGeoHandlers();
+      attachFileHandler();
+    }
+
+    function field(id, labelText, type, placeholder) {
+      const div = document.createElement('div');
+      div.innerHTML = `<label>${labelText}</label>`;
+      if (type === 'textarea') {
+        const ta = document.createElement('textarea');
+        ta.id = id; ta.placeholder = placeholder;
+        div.appendChild(ta);
+      } else {
+        const inp = document.createElement('input');
+        inp.id = id; inp.type = type; inp.placeholder = placeholder;
+        div.appendChild(inp);
+      }
+      return div;
+    }
+
+    function row(children) {
+      const div = document.createElement('div');
+      div.className = 'row';
+      children.forEach(c => {
+        const wrap = document.createElement('div');
+        wrap.appendChild(c);
+        div.appendChild(wrap);
+      });
+      return div;
+    }
+
+    function geoBlock(which) {
+      const div = document.createElement('div');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'geo-btn';
+      btn.textContent = `📍 ${which === 'from' ? 'Моя геолокация (откуда)' : 'Моя геолокация (куда)'}`;
+      btn.addEventListener('click', () => {
+        if (!navigator.geolocation) { alert('Геолокация не поддерживается'); return; }
+        navigator.geolocation.getCurrentPosition(pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (which === 'from') geoFrom = {lat, lng}; else geoTo = {lat, lng};
+          btn.textContent = `✅ Гео (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        }, () => alert('Не удалось получить геолокацию'));
+      });
+      div.appendChild(btn);
+      return div;
+    }
+
+    function checkbox(id, labelText) {
+      const div = document.createElement('div');
+      div.className = 'checkbox-row';
+      div.innerHTML = `<input type="checkbox" id="${id}" /><label for="${id}" style="margin:0">${labelText}</label>`;
+      return div;
+    }
+
+    function attachGeoHandlers() {}
+
+    function attachFileHandler() {
+      const filesInput = document.getElementById('filesInput');
+      const fileList = document.getElementById('fileList');
+      filesInput.onchange = () => {
+        files = Array.from(filesInput.files);
+        fileList.textContent = files.map(f => f.name).join(', ');
+      };
+    }
+
+    // Отправка
     document.getElementById('submitBtn').addEventListener('click', async () => {
       const errEl = document.getElementById('error');
       errEl.textContent = '';
 
-      const fromAddress = document.getElementById('fromAddress').value.trim();
       const name = document.getElementById('name').value.trim();
       const phone = document.getElementById('phone').value.trim();
-
-      if (!fromAddress || !name || !phone) {
-        errEl.textContent = 'Заполните обязательные поля: откуда, имя, телефон';
+      if (!name || !phone) {
+        errEl.textContent = 'Заполните имя и телефон';
         return;
       }
 
-      const payload = {
-        action: 'newRequest',
-        initData: tg.initData || '',
-        category: selectedCategory,
-        fromAddress,
-        toAddress: document.getElementById('toAddress').value.trim(),
-        floorFrom: document.getElementById('floorFrom').value.trim(),
-        floorTo: document.getElementById('floorTo').value.trim(),
-        date: document.getElementById('date').value,
-        time: document.getElementById('time').value,
-        comment: document.getElementById('comment').value.trim(),
-        name,
-        phone
-      };
+      const formData = new FormData();
+      formData.append('action', 'newRequest');
+      formData.append('initData', tg.initData || '');
+      formData.append('category', selectedCategory);
+      formData.append('subcategory', selectedSub);
+      formData.append('name', name);
+      formData.append('phone', phone);
+      formData.append('comment', document.getElementById('comment').value.trim());
+
+      // Динамические поля
+      ['fromAddress','toAddress','floorFrom','floorTo','date','time','demolitionDesc','address','materialsDesc','description'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) formData.append(id, el.value.trim());
+      });
+
+      // Чекбоксы
+      ['needCarry','needCall'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) formData.append(id, el.checked ? '1' : '0');
+      });
+
+      // Гео
+      if (geoFrom) formData.append('geoFrom', `${geoFrom.lat},${geoFrom.lng}`);
+      if (geoTo) formData.append('geoTo', `${geoTo.lat},${geoTo.lng}`);
+
+      // Файлы
+      files.forEach(f => formData.append('files', f));
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.textContent = 'Отправка...';
 
       try {
-        const res = await fetch(WEBAPP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(WEBAPP_URL, { method: 'POST', body: formData });
         const text = await res.text();
         let data = null;
         try { data = JSON.parse(text); } catch (_) {}
