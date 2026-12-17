@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Заявка — GRUZ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0E1217;
+      color: #E5E9F0;
+      min-height: 100vh;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 16px;
+      text-align: center;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+    .categories {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .cat-btn {
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: 1px solid #2E394B;
+      background: #1A1E26;
+      color: #E5E9F0;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cat-btn.selected {
+      background: #2563EB;
+      border-color: #2563EB;
+      color: #fff;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #94A3B8;
+      margin: 12px 0 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #2E394B;
+      background: #1A1E26;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 16px;
+      border-radius: 12px;
+      border: none;
+      background: #2563EB;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .back {
+      background: transparent;
+      color: #94A3B8;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .success {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .success .icon { font-size: 48px; margin-bottom: 12px; }
+    .error { color: #EF4444; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🚚 Заявка на грузоперевозку</h1>
+
+  <!-- Шаг 1: выбор категории -->
+  <div id="step1" class="step active">
+    <div class="categories">
+      <button class="cat-btn" data-cat="Грузчики">Грузчики</button>
+      <button class="cat-btn" data-cat="Демонтажные работы">Демонтаж</button>
+      <button class="cat-btn" data-cat="Переезд">Переезд</button>
+      <button class="cat-btn" data-cat="Другое">Другое</button>
+    </div>
+    <button id="nextBtn" class="btn" disabled>Далее</button>
+  </div>
+
+  <!-- Шаг 2: форма -->
+  <div id="step2" class="step">
+    <label>Адрес «откуда»</label>
+    <input id="fromAddress" type="text" placeholder="ул. Шевченко 337" />
+
+    <label>Адрес «куда»</label>
+    <input id="toAddress" type="text" placeholder="ул. Гагарина 6 (если нужно)" />
+
+    <div class="row">
+      <div>
+        <label>Этаж откуда</label>
+        <input id="floorFrom" type="number" placeholder="2" />
+      </div>
+      <div>
+        <label>Этаж куда</label>
+        <input id="floorTo" type="number" placeholder="5" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Дата</label>
+        <input id="date" type="date" />
+      </div>
+      <div>
+        <label>Время</label>
+        <input id="time" type="time" />
+      </div>
+    </div>
+
+    <label>Комментарий</label>
+    <textarea id="comment" placeholder="Что нужно сделать, объём и т.д."></textarea>
+
+    <label>Имя</label>
+    <input id="name" type="text" placeholder="Иван" />
+
+    <label>Телефон</label>
+    <input id="phone" type="tel" placeholder="+380..." />
+
+    <button id="submitBtn" class="btn">Отправить заявку</button>
+    <button id="backBtn" class="btn back">← Назад</button>
+    <div id="error" class="error"></div>
+  </div>
+
+  <!-- Шаг 3: успех -->
+  <div id="step3" class="step success">
+    <div class="icon">✅</div>
+    <h2>Заявка отправлена!</h2>
+    <p>С вами свяжутся в ближайшее время.</p>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    let selectedCategory = '';
+
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedCategory = btn.dataset.cat;
+        document.getElementById('nextBtn').disabled = false;
+      });
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!selectedCategory) return;
+      step1.classList.remove('active');
+      step2.classList.add('active');
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      step2.classList.remove('active');
+      step1.classList.add('active');
+    });
+
+    const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxreWhXstZGGjB9Mf3pWL4cPXLfCwYFuCXI0d_uJN0bhmxj8CBDEuW3Yk16i4_utnK9ww/exec';
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('error');
+      errEl.textContent = '';
+
+      const fromAddress = document.getElementById('fromAddress').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+
+      if (!fromAddress || !name || !phone) {
+        errEl.textContent = 'Заполните обязательные поля: откуда, имя, телефон';
+        return;
+      }
+
+      const payload = {
+        action: 'newRequest',
+        initData: tg.initData || '',
+        category: selectedCategory,
+        fromAddress,
+        toAddress: document.getElementById('toAddress').value.trim(),
+        floorFrom: document.getElementById('floorFrom').value.trim(),
+        floorTo: document.getElementById('floorTo').value.trim(),
+        date: document.getElementById('date').value,
+        time: document.getElementById('time').value,
+        comment: document.getElementById('comment').value.trim(),
+        name,
+        phone
+      };
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Отправка...';
+
+      try {
+        const res = await fetch(WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (_) {}
+        if (data && data.success) {
+          step2.classList.remove('active');
+          step3.classList.add('active');
+        } else {
+          errEl.textContent = 'Ошибка отправки: ' + (data && data.error ? data.error : text);
+          btn.disabled = false;
+          btn.textContent = 'Отправить заявку';
+        }
+      } catch (e) {
+        errEl.textContent = 'Ошибка сети: ' + e.message;
+        btn.disabled = false;
+        btn.textContent = 'Отправить заявку';
+      }
+    });
+  </script>
+</body>
+</html>
