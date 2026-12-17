@@ -70,7 +70,6 @@
 <body>
   <h1>🚚 Заявка на грузоперевозку</h1>
 
-  <!-- Шаг 1: категория -->
   <div id="step1" class="step active">
     <div class="categories">
       <button class="cat-btn" data-cat="Грузчики">Грузчики</button>
@@ -81,7 +80,6 @@
     <button id="nextBtn" class="btn" disabled>Далее</button>
   </div>
 
-  <!-- Шаг 1.5: подкатегория Грузчиков -->
   <div id="stepSub" class="step">
     <div class="subcats">
       <button class="sub-btn" data-sub="Офисный переезд">Офисный переезд</button>
@@ -93,17 +91,16 @@
     <button id="subBackBtn" class="btn back">← Назад</button>
   </div>
 
-  <!-- Шаг 2: форма -->
   <div id="step2" class="step">
     <div id="dynamicFields"></div>
 
     <label>Имя <span class="opt">(обязательно)</span></label>
     <input id="name" type="text" placeholder="Иван" />
 
-    <label>Телефон <span class="opt">(7 цифр, обязательно)</span></label>
+    <label>Телефон <span class="opt">(9 цифр, обязательно)</span></label>
     <div class="phone-wrap">
       <span class="phone-prefix">+380</span>
-      <input id="phone" type="tel" placeholder="6767676" maxlength="7" inputmode="numeric" />
+      <input id="phone" type="tel" placeholder="636395928" maxlength="9" inputmode="numeric" />
     </div>
 
     <label>Комментарий <span class="opt">(необязательно)</span></label>
@@ -118,7 +115,6 @@
     <div id="error" class="error"></div>
   </div>
 
-  <!-- Шаг 3: успех -->
   <div id="step3" class="step success">
     <div class="icon">✅</div>
     <h2>Заявка отправлена!</h2>
@@ -290,11 +286,22 @@
     function attachFileHandler() {
       const filesInput = document.getElementById('filesInput');
       const fileList = document.getElementById('fileList');
-      filesInput.onchange = () => {
-        files = Array.from(filesInput.files);
-        fileList.textContent = files.map(f => f.name).join(', ');
+      if (!filesInput || !fileList) return;
+
+      const handler = () => {
+        files = Array.from(filesInput.files || []);
+        fileList.textContent = files.length
+          ? files.map(f => f.name).join(', ')
+          : '';
       };
+
+      filesInput.onchange = handler;
+      filesInput.oninput = handler;
+      filesInput.addEventListener('change', handler);
+      filesInput.addEventListener('input', handler);
     }
+
+    attachFileHandler();
 
     document.getElementById('submitBtn').addEventListener('click', async () => {
       const errEl = document.getElementById('error');
@@ -306,8 +313,8 @@
         errEl.textContent = 'Заполните имя';
         return;
       }
-      if (phoneRaw.length !== 7) {
-        errEl.textContent = 'Введи 7 цифр телефона (например, 6767676)';
+      if (phoneRaw.length !== 9) {
+        errEl.textContent = 'Введи 9 цифр телефона (например, 636395928)';
         return;
       }
       const phone = '+380' + phoneRaw;
