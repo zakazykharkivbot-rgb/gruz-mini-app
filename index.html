@@ -1,11 +1,29 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Заявка — GRUZ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --fs-base: 17px;
+      --fs-label: 15px;
+      --fs-title: 22px;
+      --fs-btn: 17px;
+    }
+    body.font-large {
+      --fs-base: 20px;
+      --fs-label: 18px;
+      --fs-title: 25px;
+      --fs-btn: 20px;
+    }
+    body.font-xlarge {
+      --fs-base: 23px;
+      --fs-label: 21px;
+      --fs-title: 28px;
+      --fs-btn: 23px;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -14,111 +32,165 @@
       background: #0E1217;
       color: #E5E9F0;
       min-height: 100vh;
+      font-size: var(--fs-base);
     }
-    h1 { font-size: 20px; margin: 0 0 16px; text-align: center; }
+    h1 { font-size: var(--fs-title); margin: 0 0 16px; text-align: center; }
     .step { display: none; }
     .step.active { display: block; }
+
+    /* Кнопка налаштувань шрифту */
+    .font-settings-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #2E394B;
+      background: #1A1E26;
+      color: #93C5FD;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-panel {
+      position: fixed;
+      top: 56px;
+      right: 12px;
+      z-index: 1000;
+      background: #1A1E26;
+      border: 1px solid #2E394B;
+      border-radius: 12px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .font-panel.open { display: flex; }
+    .font-panel button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #2E394B;
+      background: #0E1217;
+      color: #E5E9F0;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .font-panel button.active {
+      background: #2563EB;
+      border-color: #2563EB;
+      color: #fff;
+    }
+
     .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .cat-btn {
       padding: 16px 12px; border-radius: 12px; border: 1px solid #2E394B;
-      background: #1A1E26; color: #E5E9F0; font-size: 15px; cursor: pointer; text-align: center;
+      background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer; text-align: center;
     }
     .cat-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
     .subcats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .sub-btn {
       padding: 14px 12px; border-radius: 12px; border: 1px solid #2E394B;
-      background: #1A1E26; color: #E5E9F0; font-size: 15px; cursor: pointer; text-align: left;
+      background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer; text-align: left;
     }
     .sub-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
-    label { display: block; font-size: 13px; color: #94A3B8; margin: 12px 0 4px; }
+    label { display: block; font-size: var(--fs-label); color: #94A3B8; margin: 12px 0 4px; }
     input, textarea {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2E394B;
-      background: #1A1E26; color: #fff; font-size: 15px; outline: none;
+      background: #1A1E26; color: #fff; font-size: var(--fs-base); outline: none;
     }
     textarea { min-height: 70px; resize: vertical; }
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; }
     .btn {
       width: 100%; padding: 14px; margin-top: 16px; border-radius: 12px; border: none;
-      background: #2563EB; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+      background: #2563EB; color: #fff; font-size: var(--fs-btn); font-weight: 600; cursor: pointer;
     }
     .btn:disabled { opacity: 0.5; cursor: default; }
-    .back { background: transparent; color: #94A3B8; font-size: 14px; margin-top: 10px; }
+    .back { background: transparent; color: #94A3B8; font-size: var(--fs-label); margin-top: 10px; }
     .success { text-align: center; padding: 40px 20px; }
     .success .icon { font-size: 48px; margin-bottom: 12px; }
-    .error { color: #EF4444; font-size: 14px; margin-top: 10px; }
+    .error { color: #EF4444; font-size: var(--fs-label); margin-top: 10px; }
     .geo-btn {
       margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid #2E394B;
-      background: #0E1217; color: #93C5FD; font-size: 13px; cursor: pointer; width: 100%;
+      background: #0E1217; color: #93C5FD; font-size: var(--fs-label); cursor: pointer; width: 100%;
     }
     .file-label {
       display: block; margin-top: 12px; padding: 12px; border-radius: 10px;
       border: 1px dashed #2E394B; background: #1A1E26; color: #93C5FD;
-      font-size: 14px; text-align: center; cursor: pointer;
+      font-size: var(--fs-label); text-align: center; cursor: pointer;
     }
-    .file-list { font-size: 12px; color: #94A3B8; margin-top: 6px; }
-    .opt { font-size: 12px; color: #64748B; margin-left: 4px; }
+    .file-list { font-size: var(--fs-label); color: #94A3B8; margin-top: 6px; }
+    .opt { font-size: var(--fs-label); color: #64748B; margin-left: 4px; }
     .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     .checkbox-row input { width: auto; }
     .phone-wrap { display: flex; gap: 8px; align-items: center; }
     .phone-prefix {
       padding: 12px; border-radius: 10px; background: #1A1E26;
-      border: 1px solid #2E394B; color: #93C5FD; font-size: 15px;
+      border: 1px solid #2E394B; color: #93C5FD; font-size: var(--fs-base);
     }
   </style>
 </head>
 <body>
-  <h1>🚚 Заявка на грузоперевозку</h1>
+  <button class="font-settings-btn" id="fontSettingsBtn">Aa</button>
+  <div class="font-panel" id="fontPanel">
+    <button data-font="normal">Звичайний</button>
+    <button data-font="large">Великий</button>
+    <button data-font="xlarge">Дуже великий</button>
+  </div>
+
+  <h1>🚚 Заявка на вантажоперевезення</h1>
 
   <div id="step1" class="step active">
     <div class="categories">
-      <button class="cat-btn" data-cat="Грузчики">Грузчики</button>
-      <button class="cat-btn" data-cat="Демонтажные работы">Демонтаж</button>
-      <button class="cat-btn" data-cat="Занос стройматериалов">Занос стройматериалов</button>
-      <button class="cat-btn" data-cat="Другое">Другое</button>
+      <button class="cat-btn" data-cat="Вантажники">Вантажники</button>
+      <button class="cat-btn" data-cat="Демонтажні роботи">Демонтаж</button>
+      <button class="cat-btn" data-cat="Занесення будматеріалів">Занесення будматеріалів</button>
+      <button class="cat-btn" data-cat="Інше">Інше</button>
     </div>
-    <button id="nextBtn" class="btn" disabled>Далее</button>
+    <button id="nextBtn" class="btn" disabled>Далі</button>
   </div>
 
   <div id="stepSub" class="step">
     <div class="subcats">
-      <button class="sub-btn" data-sub="Офисный переезд">Офисный переезд</button>
-      <button class="sub-btn" data-sub="Квартирный переезд">Квартирный переезд</button>
-      <button class="sub-btn" data-sub="Что-то перевезти по городу">Что-то перевезти по городу</button>
-      <button class="sub-btn" data-sub="Просто загрузить машину">Просто загрузить машину</button>
+      <button class="sub-btn" data-sub="Офісний переїзд">Офісний переїзд</button>
+      <button class="sub-btn" data-sub="Квартирний переїзд">Квартирний переїзд</button>
+      <button class="sub-btn" data-sub="Щось перевезти містом">Щось перевезти містом</button>
+      <button class="sub-btn" data-sub="Просто завантажити машину">Просто завантажити машину</button>
     </div>
-    <button id="subNextBtn" class="btn" disabled>Далее</button>
+    <button id="subNextBtn" class="btn" disabled>Далі</button>
     <button id="subBackBtn" class="btn back">← Назад</button>
   </div>
 
   <div id="step2" class="step">
     <div id="dynamicFields"></div>
 
-    <label>Имя <span class="opt">(обязательно)</span></label>
-    <input id="name" type="text" placeholder="Иван" />
+    <label>Ім'я <span class="opt">(обов'язково)</span></label>
+    <input id="name" type="text" placeholder="Іван" />
 
-    <label>Телефон <span class="opt">(9 цифр, обязательно)</span></label>
+    <label>Телефон <span class="opt">(9 цифр, обов'язково)</span></label>
     <div class="phone-wrap">
       <span class="phone-prefix">+380</span>
       <input id="phone" type="tel" placeholder="636395928" maxlength="9" inputmode="numeric" />
     </div>
 
-    <label>Комментарий <span class="opt">(необязательно)</span></label>
-    <textarea id="comment" placeholder="Что нужно сделать, объём и т.д."></textarea>
+    <label>Коментар <span class="opt">(необов'язково)</span></label>
+    <textarea id="comment" placeholder="Що потрібно зробити, обсяг тощо"></textarea>
 
-    <label class="file-label" for="filesInput">📎 Прикрепить фото/видео (необязательно)</label>
+    <label class="file-label" for="filesInput">📎 Прикріпити фото/відео (необов'язково)</label>
     <input id="filesInput" type="file" accept="image/*,video/*" multiple style="display:none" />
     <div id="fileList" class="file-list"></div>
 
-    <button id="submitBtn" class="btn">Отправить заявку</button>
+    <button id="submitBtn" class="btn">Надіслати заявку</button>
     <button id="backBtn" class="btn back">← Назад</button>
     <div id="error" class="error"></div>
   </div>
 
   <div id="step3" class="step success">
     <div class="icon">✅</div>
-    <h2>Заявка отправлена!</h2>
-    <p>С вами свяжутся в течение 10–15 минут (в среднем).</p>
+    <h2>Заявку надіслано!</h2>
+    <p>З вами зв'яжуться протягом 10–15 хвилин (у середньому).</p>
   </div>
 
   <script>
@@ -128,6 +200,42 @@
 
     const WEBAPP_URL = 'https://gruz-bot.zakazykharkivbot.workers.dev';
 
+    // ====== ШРИФТ ======
+    const fontSettingsBtn = document.getElementById('fontSettingsBtn');
+    const fontPanel = document.getElementById('fontPanel');
+
+    function applyFont(size) {
+      document.body.classList.remove('font-large', 'font-xlarge');
+      if (size === 'large') document.body.classList.add('font-large');
+      if (size === 'xlarge') document.body.classList.add('font-xlarge');
+
+      document.querySelectorAll('.font-panel button').forEach(b => {
+        b.classList.toggle('active', b.dataset.font === size);
+      });
+      localStorage.setItem('gruz_font', size);
+    }
+
+    const savedFont = localStorage.getItem('gruz_font') || 'normal';
+    applyFont(savedFont);
+
+    fontSettingsBtn.addEventListener('click', () => {
+      fontPanel.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.font-panel button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyFont(btn.dataset.font);
+        fontPanel.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!fontPanel.contains(e.target) && e.target !== fontSettingsBtn) {
+        fontPanel.classList.remove('open');
+      }
+    });
+
+    // ====== ФОРМА ======
     let selectedCategory = '';
     let selectedSub = '';
     let geoFrom = null;
@@ -151,7 +259,7 @@
 
     document.getElementById('nextBtn').addEventListener('click', () => {
       if (!selectedCategory) return;
-      if (selectedCategory === 'Грузчики') {
+      if (selectedCategory === 'Вантажники') {
         step1.classList.remove('active');
         stepSub.classList.add('active');
       } else {
@@ -184,7 +292,7 @@
 
     document.getElementById('backBtn').addEventListener('click', () => {
       step2.classList.remove('active');
-      if (selectedCategory === 'Грузчики') {
+      if (selectedCategory === 'Вантажники') {
         stepSub.classList.add('active');
       } else {
         step1.classList.add('active');
@@ -193,39 +301,39 @@
 
     function buildForm() {
       dynamicFields.innerHTML = '';
-      if (selectedCategory === 'Грузчики') {
+      if (selectedCategory === 'Вантажники') {
         dynamicFields.appendChild(row([
-          field('fromAddress', 'Адрес «откуда»', 'text', 'ул. Шевченко 337'),
-          field('toAddress', 'Адрес «куда»', 'text', 'ул. Гагарина 6')
+          field('fromAddress', 'Адреса «звідки»', 'text', 'вул. Шевченка 337'),
+          field('toAddress', 'Адреса «куди»', 'text', 'вул. Гагаріна 6')
         ]));
         dynamicFields.appendChild(geoBlock('from'));
         dynamicFields.appendChild(geoBlock('to'));
         dynamicFields.appendChild(row([
-          field('floorFrom', 'Этаж откуда', 'number', '2'),
-          field('floorTo', 'Этаж куда', 'number', '5')
+          field('floorFrom', 'Поверх звідки', 'number', '2'),
+          field('floorTo', 'Поверх куди', 'number', '5')
         ]));
         dynamicFields.appendChild(row([
           field('date', 'Дата', 'date', ''),
-          field('time', 'Время', 'time', '')
+          field('time', 'Час', 'time', '')
         ]));
-        if (selectedSub === 'Квартирный переезд') {
-          dynamicFields.appendChild(checkbox('needCarry', 'Выгрузка машины и занос'));
+        if (selectedSub === 'Квартирний переїзд') {
+          dynamicFields.appendChild(checkbox('needCarry', 'Вивантаження машини та занесення'));
         }
-      } else if (selectedCategory === 'Демонтажные работы') {
-        dynamicFields.appendChild(field('demolitionDesc', 'Что нужно демонтировать', 'textarea', 'Сантехкабина, стены, пол...'));
-        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+      } else if (selectedCategory === 'Демонтажні роботи') {
+        dynamicFields.appendChild(field('demolitionDesc', 'Що потрібно демонтувати', 'textarea', 'Сантехкабіна, стіни, підлога...'));
+        dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
-        dynamicFields.appendChild(checkbox('needCall', 'Нужно созвониться для уточнения'));
-      } else if (selectedCategory === 'Занос стройматериалов') {
-        dynamicFields.appendChild(field('materialsDesc', 'Что и сколько (мешки, плиты, блоки и т.д.)', 'textarea', 'Например: 50 мешков цемента, 10 плит ОСБ'));
-        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+        dynamicFields.appendChild(checkbox('needCall', 'Потрібно зв\'язатися для уточнення'));
+      } else if (selectedCategory === 'Занесення будматеріалів') {
+        dynamicFields.appendChild(field('materialsDesc', 'Що і скільки (мішки, плити, блоки тощо)', 'textarea', 'Наприклад: 50 мішків цементу, 10 плит ОСБ'));
+        dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
         dynamicFields.appendChild(row([
-          field('floorFrom', 'Этаж', 'number', '1'),
+          field('floorFrom', 'Поверх', 'number', '1'),
         ]));
       } else {
-        dynamicFields.appendChild(field('description', 'Описание', 'textarea', 'Что нужно сделать'));
-        dynamicFields.appendChild(field('address', 'Адрес', 'text', 'ул. Шевченко 337'));
+        dynamicFields.appendChild(field('description', 'Опис', 'textarea', 'Що потрібно зробити'));
+        dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
       }
       attachFileHandler();
@@ -262,15 +370,15 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'geo-btn';
-      btn.textContent = `📍 ${which === 'from' ? 'Моя геолокация (откуда)' : 'Моя геолокация (куда)'}`;
+      btn.textContent = `📍 ${which === 'from' ? 'Моя геолокація (звідки)' : 'Моя геолокація (куди)'}`;
       btn.addEventListener('click', () => {
-        if (!navigator.geolocation) { alert('Геолокация не поддерживается'); return; }
+        if (!navigator.geolocation) { alert('Геолокація не підтримується'); return; }
         navigator.geolocation.getCurrentPosition(pos => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           if (which === 'from') geoFrom = {lat, lng}; else geoTo = {lat, lng};
           btn.textContent = `✅ Гео (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        }, () => alert('Не удалось получить геолокацию'));
+        }, () => alert('Не вдалося отримати геолокацію'));
       });
       div.appendChild(btn);
       return div;
@@ -310,11 +418,11 @@
       const name = document.getElementById('name').value.trim();
       const phoneRaw = document.getElementById('phone').value.replace(/\D/g, '');
       if (!name) {
-        errEl.textContent = 'Заполните имя';
+        errEl.textContent = 'Заповніть ім\'я';
         return;
       }
       if (phoneRaw.length !== 9) {
-        errEl.textContent = 'Введи 9 цифр телефона (например, 636395928)';
+        errEl.textContent = 'Введіть 9 цифр телефону (наприклад, 636395928)';
         return;
       }
       const phone = '+380' + phoneRaw;
@@ -346,7 +454,7 @@
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.textContent = 'Отправка...';
+      btn.textContent = 'Надсилання...';
 
       try {
         const res = await fetch(WEBAPP_URL, { method: 'POST', body: formData });
@@ -357,14 +465,14 @@
           step2.classList.remove('active');
           step3.classList.add('active');
         } else {
-          errEl.textContent = 'Ошибка отправки: ' + (data && data.error ? data.error : text);
+          errEl.textContent = 'Помилка надсилання: ' + (data && data.error ? data.error : text);
           btn.disabled = false;
-          btn.textContent = 'Отправить заявку';
+          btn.textContent = 'Надіслати заявку';
         }
       } catch (e) {
-        errEl.textContent = 'Ошибка сети: ' + e.message;
+        errEl.textContent = 'Помилка мережі: ' + e.message;
         btn.disabled = false;
-        btn.textContent = 'Отправить заявку';
+        btn.textContent = 'Надіслати заявку';
       }
     });
   </script>
