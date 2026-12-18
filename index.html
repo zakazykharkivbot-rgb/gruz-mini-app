@@ -84,26 +84,49 @@
 
     .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .cat-btn {
-      padding: 16px 12px; border-radius: 12px; border: 1px solid #2E394B;
-      background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer; text-align: center;
-      display: flex; align-items: center; justify-content: center;
-      min-height: 64px;
+      padding: 14px 12px; border-radius: 12px; border: 1px solid #2E394B;
+      background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer;
+      display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+      text-align: left; min-height: 68px; line-height: 1.2;
+      min-width: 0;
+    }
+    .cat-btn .cat-icon {
+      width: 28px; height: 28px; object-fit: contain; flex-shrink: 0;
+      border-radius: 6px;
+    }
+    .cat-btn span.cat-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .cat-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
+
     .subcats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .sub-btn {
       padding: 14px 12px; border-radius: 12px; border: 1px solid #2E394B;
       background: #1A1E26; color: #E5E9F0; font-size: var(--fs-base); cursor: pointer; text-align: left;
     }
     .sub-btn.selected { background: #2563EB; border-color: #2563EB; color: #fff; }
-    label { display: block; font-size: var(--fs-label); color: #94A3B8; margin: 12px 0 4px; }
+
+    label { display: block; font-size: var(--fs-label); color: #CBD5E1; margin: 14px 0 6px; font-weight: 600; }
     input, textarea {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2E394B;
-      background: #1A1E26; color: #fff; font-size: var(--fs-base); outline: none;
+      background: #1E2430; color: #fff; font-size: var(--fs-base); outline: none;
+      min-width: 0;
+    }
+    input[type="date"], input[type="time"] {
+      width: 100%;
+      min-width: 0;
+      font-size: 14px;
+      min-height: 48px;
+      color-scheme: dark;
     }
     textarea { min-height: 70px; resize: vertical; }
+
+    .field-block { margin-bottom: 10px; min-width: 0; }
     .row { display: flex; gap: 10px; }
-    .row > div { flex: 1; }
+    .row > div { flex: 1; min-width: 0; }
+    .row input { min-width: 0; }
+
     .btn {
       width: 100%; padding: 14px; margin-top: 16px; border-radius: 12px; border: none;
       background: #2563EB; color: #fff; font-size: var(--fs-btn); font-weight: 600; cursor: pointer;
@@ -123,14 +146,19 @@
       font-size: var(--fs-label); text-align: center; cursor: pointer;
     }
     .file-list { font-size: var(--fs-label); color: #94A3B8; margin-top: 6px; }
-    .opt { font-size: var(--fs-label); color: #64748B; margin-left: 4px; }
-    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .opt { font-size: var(--fs-label); color: #64748B; margin-left: 4px; font-weight: 400; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .checkbox-row input { width: auto; }
     .phone-wrap { display: flex; gap: 8px; align-items: center; }
     .phone-prefix {
-      padding: 12px; border-radius: 10px; background: #1A1E26;
+      padding: 12px; border-radius: 10px; background: #1E2430;
       border: 1px solid #2E394B; color: #93C5FD; font-size: var(--fs-base);
+      flex-shrink: 0;
     }
+
+    /* При дуже великому шрифті — ряди стають колонкою, щоб нічого не налізало */
+    body.font-xlarge .row { flex-direction: column; }
+    body.font-xlarge .categories { grid-template-columns: 1fr; }
   </style>
 </head>
 <body>
@@ -145,12 +173,24 @@
 
   <div id="step1" class="step active">
     <div class="categories">
-      <button class="cat-btn" data-cat="Вантажники">Вантажники</button>
-      <button class="cat-btn" data-cat="Демонтажні роботи">Демонтаж</button>
-      <button class="cat-btn" data-cat="Занесення будматеріалів">Занесення будматеріалів</button>
-      <button class="cat-btn" data-cat="Вивезення будівельного сміття">Вивезення сміття</button>
-      <button class="cat-btn" data-cat="Такелажні роботи">Такелаж</button>
-      <button class="cat-btn" data-cat="Інше">Інше (різноробочі та інше)</button>
+      <button class="cat-btn" data-cat="Вантажники">
+        <img class="cat-icon" src="01_vantazhnyky.png" alt="" /><span class="cat-text">Вантажники</span>
+      </button>
+      <button class="cat-btn" data-cat="Демонтажні роботи">
+        <img class="cat-icon" src="02_demontazh.png" alt="" /><span class="cat-text">Демонтаж</span>
+      </button>
+      <button class="cat-btn" data-cat="Занесення будматеріалів">
+        <img class="cat-icon" src="03_zanesennia_budmaterialiv.png" alt="" /><span class="cat-text">Занесення будматеріалів</span>
+      </button>
+      <button class="cat-btn" data-cat="Вивезення будівельного сміття">
+        <img class="cat-icon" src="04_vyvezennya_smittia.png" alt="" /><span class="cat-text">Вивезення сміття</span>
+      </button>
+      <button class="cat-btn" data-cat="Такелажні роботи">
+        <img class="cat-icon" src="05_takelazh.jpg" alt="" /><span class="cat-text">Такелаж</span>
+      </button>
+      <button class="cat-btn" data-cat="Інше">
+        <img class="cat-icon" src="06_inshe.png" alt="" /><span class="cat-text">Інше (різноробочі та інше)</span>
+      </button>
     </div>
     <button id="nextBtn" class="btn" disabled>Далі</button>
   </div>
@@ -328,18 +368,14 @@
         dynamicFields.appendChild(field('materialsDesc', 'Що і скільки (мішки, плити, блоки тощо)', 'textarea', 'Наприклад: 50 мішків цементу, 10 плит ОСБ'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
-        dynamicFields.appendChild(row([
-          field('floorFrom', 'Поверх', 'number', '1'),
-        ]));
+        dynamicFields.appendChild(field('floorFrom', 'Поверх', 'number', '1'));
         dynamicFields.appendChild(checkbox('hasElevator', 'Є ліфт'));
 
       } else if (selectedCategory === 'Вивезення будівельного сміття') {
         dynamicFields.appendChild(field('description', 'Опишіть, що вивезти (обсяг, тип сміття)', 'textarea', 'Наприклад: 10 мішків, стара ванна...'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
-        dynamicFields.appendChild(row([
-          field('floorFrom', 'Поверх', 'number', '1'),
-        ]));
+        dynamicFields.appendChild(field('floorFrom', 'Поверх', 'number', '1'));
         dynamicFields.appendChild(checkbox('hasElevator', 'Є ліфт'));
         dynamicFields.appendChild(row([
           field('date', 'Дата', 'date', ''),
@@ -350,9 +386,7 @@
         dynamicFields.appendChild(field('description', 'Опишіть, що потрібно такелажити (вага, габарити)', 'textarea', 'Наприклад: піаніно 250 кг, 2 поверх...'));
         dynamicFields.appendChild(field('address', 'Адреса', 'text', 'вул. Шевченка 337'));
         dynamicFields.appendChild(geoBlock('from'));
-        dynamicFields.appendChild(row([
-          field('floorFrom', 'Поверх', 'number', '1'),
-        ]));
+        dynamicFields.appendChild(field('floorFrom', 'Поверх', 'number', '1'));
         dynamicFields.appendChild(row([
           field('date', 'Дата', 'date', ''),
           field('time', 'Час', 'time', '')
@@ -373,6 +407,7 @@
 
     function field(id, labelText, type, placeholder) {
       const div = document.createElement('div');
+      div.className = 'field-block';
       div.innerHTML = `<label>${labelText}</label>`;
       if (type === 'textarea') {
         const ta = document.createElement('textarea');
@@ -381,6 +416,14 @@
       } else {
         const inp = document.createElement('input');
         inp.id = id; inp.type = type; inp.placeholder = placeholder;
+        if (type === 'date') {
+          const now = new Date();
+          inp.value = now.toISOString().split('T')[0];
+        }
+        if (type === 'time') {
+          const now = new Date();
+          inp.value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        }
         div.appendChild(inp);
       }
       return div;
@@ -399,6 +442,7 @@
 
     function geoBlock(which) {
       const div = document.createElement('div');
+      div.className = 'field-block';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'geo-btn';
