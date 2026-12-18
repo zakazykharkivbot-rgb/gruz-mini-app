@@ -156,6 +156,13 @@
       flex-shrink: 0;
     }
 
+    /* На маленьких экранах — колонка (не налізає) */
+    @media (max-width: 380px) {
+      .row { flex-direction: column; }
+      .categories { grid-template-columns: 1fr; }
+    }
+
+    /* На дуже великому шрифті — теж колонка */
     body.font-xlarge .row { flex-direction: column; }
     body.font-xlarge .categories { grid-template-columns: 1fr; }
   </style>
